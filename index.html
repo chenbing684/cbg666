@@ -146,6 +146,11 @@
             transition: all 0.2s;
         }
         .card-title .edit-btn:active { background: rgba(245,185,66,0.18); }
+        .title-right { display: inline-flex; align-items: center; gap: 10px; }
+        #vacationCard .card-title, #waterCard .card-title, #liaisonCard .card-title { cursor: pointer; }
+        .fold-arrow { font-size: 14px; color: var(--text-sub); transition: transform 0.2s; display: inline-flex; }
+        .card.collapsed .fold-arrow { transform: rotate(-90deg); }
+        .card.collapsed .panel-body { display: none; }
 
         /* 警情 pill */
         .alarm-select { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
@@ -202,30 +207,6 @@
             font-size: 14px;
         }
         .location-row input:focus { border-color: var(--red); outline: none; }
-
-        /* 实时统计条 */
-        .station-bar {
-            position: relative;
-            background: var(--gold-grad);
-            color: #241a05;
-            padding: 15px 14px;
-            border-radius: 14px;
-            font-size: 16px;
-            font-weight: 800;
-            text-align: center;
-            margin-bottom: 12px;
-            letter-spacing: 0.3px;
-            box-shadow: 0 6px 18px rgba(245,185,66,0.28);
-            overflow: hidden;
-        }
-        .station-bar small {
-            display: block;
-            font-size: 11px;
-            font-weight: 600;
-            color: rgba(36,26,5,0.65);
-            margin-top: 3px;
-            letter-spacing: 1px;
-        }
 
         /* 表单行 */
         .form-row { margin-bottom: 12px; }
@@ -603,34 +584,62 @@
             </div>
         </div>
 
-        <!-- 实时支队报告统计条 -->
-        <div class="station-bar" id="stationBar">端州路站出动0车0人<small>按当前勾选自动统计</small></div>
-
-        <!-- 干部信息 -->
-        <div class="card">
-            <div class="card-title"><span class="tt"><span class="ico">👔</span>干部信息</span></div>
-            <div class="form-row">
-                <div class="row-edit">
-                    <label>带队干部</label>
-                    <span class="edit-btn" onclick="openEditModal('leader')">✎ 编辑</span>
+        <!-- 休假人员（可折叠） -->
+        <div class="card" id="vacationCard">
+            <div class="card-title" onclick="togglePanel('vacationCard')">
+                <span class="tt"><span class="ico">🌴</span>休假人员</span>
+                <span class="title-right">
+                    <span class="edit-btn" onclick="event.stopPropagation();openEditModal('vacation')">✎ 编辑</span>
+                    <span class="fold-arrow" id="vacationArrow">▾</span>
+                </span>
+            </div>
+            <div id="vacationBody" class="panel-body">
+                <div class="op-row">
+                    <button onclick="checkAll('vacation')">全选</button>
+                    <button onclick="uncheckAll('vacation')">清空</button>
+                    <button onclick="reverseCheck('vacation')">反选</button>
                 </div>
+                <div id="vacationList" class="checkbox-group"></div>
+            </div>
+        </div>
+
+        <!-- 带队干部 -->
+        <div class="card">
+            <div class="card-title"><span class="tt"><span class="ico">👔</span>带队干部</span></div>
+            <div class="form-row">
                 <select id="leaderSelect"></select>
             </div>
+        </div>
 
-            <div id="waterOfficerRow" class="form-row">
-                <div class="row-edit">
-                    <label class="toggle-label"><input type="checkbox" id="waterToggle" checked onchange="onToggleChange()">供水干部</label>
-                    <span class="edit-btn" onclick="openEditModal('water')">✎ 编辑</span>
-                </div>
-                <select id="waterOfficerSelect" onchange="onOfficerChange()"></select>
+        <!-- 供水干部（可折叠：隐藏则不出现在出动信息） -->
+        <div class="card" id="waterCard">
+            <div class="card-title" onclick="togglePanel('waterCard')">
+                <span class="tt"><span class="ico">💧</span>供水干部</span>
+                <span class="title-right">
+                    <span class="edit-btn" onclick="event.stopPropagation();openEditModal('water')">✎ 编辑</span>
+                    <span class="fold-arrow" id="waterArrow">▾</span>
+                </span>
             </div>
-
-            <div id="liaisonRow" class="form-row">
-                <div class="row-edit">
-                    <label class="toggle-label"><input type="checkbox" id="liaisonToggle" checked onchange="onToggleChange()">警情联络员</label>
-                    <span class="edit-btn" onclick="openEditModal('liaison')">✎ 编辑</span>
+            <div id="waterBody" class="panel-body">
+                <div class="form-row">
+                    <select id="waterOfficerSelect" onchange="onOfficerChange()"></select>
                 </div>
-                <select id="liaisonSelect" onchange="onOfficerChange()"></select>
+            </div>
+        </div>
+
+        <!-- 警情联络员（可折叠：隐藏则不出现在出动信息） -->
+        <div class="card" id="liaisonCard">
+            <div class="card-title" onclick="togglePanel('liaisonCard')">
+                <span class="tt"><span class="ico">📞</span>警情联络员</span>
+                <span class="title-right">
+                    <span class="edit-btn" onclick="event.stopPropagation();openEditModal('liaison')">✎ 编辑</span>
+                    <span class="fold-arrow" id="liaisonArrow">▾</span>
+                </span>
+            </div>
+            <div id="liaisonBody" class="panel-body">
+                <div class="form-row">
+                    <select id="liaisonSelect" onchange="onOfficerChange()"></select>
+                </div>
             </div>
         </div>
 
@@ -660,20 +669,6 @@
                 <button onclick="reverseCheck('fighter')">反选</button>
             </div>
             <div id="fighterWrap"></div>
-        </div>
-
-        <!-- 休假人员 -->
-        <div class="card">
-            <div class="card-title">
-                <span class="tt"><span class="ico">🌴</span>休假人员</span>
-                <span class="edit-btn" onclick="openEditModal('vacation')">✎ 编辑名单</span>
-            </div>
-            <div class="op-row">
-                <button onclick="checkAll('vacation')">全选</button>
-                <button onclick="uncheckAll('vacation')">清空</button>
-                <button onclick="reverseCheck('vacation')">反选</button>
-            </div>
-            <div id="vacationList" class="checkbox-group"></div>
         </div>
 
         <!-- 车辆 -->
@@ -766,6 +761,8 @@
         let currentAlarm = '';
         let editType = '';
         let deferredPrompt = null;
+        // 出动车辆（双向移动）：存车辆名称，默认全部在剩余车辆栏
+        let dispatchCars = [];
 
         // 数据存储
         function saveData(key, data) {
@@ -903,22 +900,12 @@
             updateStationStats();
         }
 
-        // 供水干部/联络员是否启用（警情类型显示 + 勾选开关）
+        // 供水干部/联络员是否启用：卡片处于展开（未折叠）才算启用
         function isWaterActive() {
-            const row = document.getElementById("waterOfficerRow");
-            return row.style.display !== "none" && document.getElementById("waterToggle").checked;
+            return !document.getElementById("waterCard").classList.contains("collapsed");
         }
         function isLiaisonActive() {
-            const row = document.getElementById("liaisonRow");
-            return row.style.display !== "none" && document.getElementById("liaisonToggle").checked;
-        }
-        // 勾选开关变化时同步禁用态并刷新统计
-        function onToggleChange() {
-            document.getElementById("waterOfficerRow").classList.toggle("select-off", !document.getElementById("waterToggle").checked);
-            document.getElementById("liaisonRow").classList.toggle("select-off", !document.getElementById("liaisonToggle").checked);
-            renderCommList();
-            renderFighterGroup();
-            updateStationStats();
+            return !document.getElementById("liaisonCard").classList.contains("collapsed");
         }
 
         // 获取当前警情列表
@@ -940,7 +927,7 @@
             opArea.style.display = type === 'disaster' ? 'none' : 'flex';
             // 两个模版都显示地点输入框，文案不同
             document.getElementById('locationRow').style.display = 'block';
-            document.getElementById('locationInput').placeholder = type === 'outdoor' 
+            document.getElementById('locationInput').placeholder = type === 'outdoor'
                 ? '输入活动地点，如：xxx医院、xxx学校'
                 : '输入出动地点，如：端州区xxx街道xxx位置';
 
@@ -1002,28 +989,36 @@
             renderAlarmList();
         }
 
-        // 根据警情控制模块显隐
+        // 根据警情控制卡片折叠/展开
         function toggleModulesByAlarm() {
-            const waterRow = document.getElementById("waterOfficerRow");
-            const liaisonRow = document.getElementById("liaisonRow");
+            const waterCard = document.getElementById("waterCard");
+            const liaisonCard = document.getElementById("liaisonCard");
             if(currentTemplate === "outdoor") {
-                waterRow.style.display = "none";
-                liaisonRow.style.display = "none";
+                waterCard.classList.add("collapsed");
+                liaisonCard.classList.add("collapsed");
             } else {
                 if(currentAlarm === "火灾扑救") {
-                    waterRow.style.display = "block";
-                    liaisonRow.style.display = "block";
+                    waterCard.classList.remove("collapsed");
+                    liaisonCard.classList.remove("collapsed");
                 } else if(currentAlarm === "抢险救援" || currentAlarm === "社会救助") {
-                    waterRow.style.display = "none";
-                    liaisonRow.style.display = "block";
+                    waterCard.classList.add("collapsed");
+                    liaisonCard.classList.remove("collapsed");
                 } else {
-                    waterRow.style.display = "none";
-                    liaisonRow.style.display = "none";
+                    waterCard.classList.add("collapsed");
+                    liaisonCard.classList.add("collapsed");
                 }
             }
         }
 
-        // 渲染通信员列表
+        // 通用折叠/展开卡片，折叠后刷新禁用态与统计
+        function togglePanel(cardId) {
+            document.getElementById(cardId).classList.toggle("collapsed");
+            renderCommList();
+            renderFighterGroup();
+            updateStationStats();
+        }
+
+        // 渲染通信员列表（界面只显示姓名，完整条目保留给报文）
         function renderCommList() {
             const wrap = document.getElementById("commList");
             // 保存已选名字
@@ -1039,7 +1034,7 @@
                 div.dataset.name = name;
                 if(isOnVacation(name) || isSelectedAsFighter(name) || isSelectedAsLiaison(name) || isSelectedAsWater(name)) div.classList.add("disabled");
                 else if(checkedNames.has(name)) div.classList.add("checked");
-                div.innerHTML = `<input type="checkbox">${item}`;
+                div.innerHTML = `<input type="checkbox">${name}`;
                 div.onclick = function() {
                     if(this.classList.contains("disabled")) return;
                     this.classList.toggle("checked");
@@ -1108,45 +1103,30 @@
             })
         }
 
-        // 渲染车辆列表
+        // 渲染车辆列表（双向移动：剩余栏点击移入出动栏，出动栏点击移回剩余栏）
         function renderVehicleList() {
             const dispatchWrap = document.getElementById("dispatchList");
             const remainWrap = document.getElementById("remainList");
             dispatchWrap.innerHTML = "";
             remainWrap.innerHTML = "";
             listData.vehicleList.forEach(v => {
-                const dItem = document.createElement("div");
-                dItem.className = "checkbox-item";
-                dItem.dataset.vehicle = v;
-                dItem.innerHTML = `<input type="checkbox">${v}`;
-                dItem.onclick = function() {
-                    const rItem = remainWrap.querySelector(`[data-vehicle="${v}"]`);
-                    if(this.classList.contains("checked")) {
-                        this.classList.remove("checked");
+                const inDispatch = dispatchCars.includes(v);
+                const item = document.createElement("div");
+                item.className = "checkbox-item" + (inDispatch ? " checked" : "");
+                item.dataset.vehicle = v;
+                item.innerHTML = `<input type="checkbox">${v}`;
+                item.onclick = function() {
+                    if(dispatchCars.includes(v)) {
+                        dispatchCars = dispatchCars.filter(x => x !== v);
                     } else {
-                        this.classList.add("checked");
-                        if(rItem) rItem.classList.remove("checked");
+                        dispatchCars.push(v);
                     }
+                    renderVehicleList();
                     updateStationStats();
-                }
-                dispatchWrap.appendChild(dItem);
-
-                const rItem = document.createElement("div");
-                rItem.className = "checkbox-item";
-                rItem.dataset.vehicle = v;
-                rItem.innerHTML = `<input type="checkbox">${v}`;
-                rItem.onclick = function() {
-                    const dItem = dispatchWrap.querySelector(`[data-vehicle="${v}"]`);
-                    if(this.classList.contains("checked")) {
-                        this.classList.remove("checked");
-                    } else {
-                        this.classList.add("checked");
-                        if(dItem) dItem.classList.remove("checked");
-                    }
-                    updateStationStats();
-                }
-                remainWrap.appendChild(rItem);
-            })
+                };
+                if(inDispatch) dispatchWrap.appendChild(item);
+                else remainWrap.appendChild(item);
+            });
         }
 
         // 批量渲染所有列表
@@ -1206,11 +1186,10 @@
 
             let commCnt = document.querySelectorAll("#commList .checkbox-item.checked").length;
             let fighterCnt = document.querySelectorAll("#fighterWrap .checkbox-item.checked").length;
-            let carCnt = document.querySelectorAll("#dispatchList .checkbox-item.checked").length;
-            let remainCarCnt = document.querySelectorAll("#remainList .checkbox-item.checked").length;
+            let carCnt = document.querySelectorAll("#dispatchList .checkbox-item").length;
+            let remainCarCnt = document.querySelectorAll("#remainList .checkbox-item").length;
 
             let totalPerson = leaderCnt + waterCnt + liaisonCnt + commCnt + fighterCnt;
-            document.getElementById("stationBar").innerHTML = `${STATION_NAME}出动${carCnt}车${totalPerson}人<small>按当前勾选自动统计</small>`;
             document.getElementById("subStatBar").innerHTML = `已选：通信员<b>${commCnt}</b>人 参战<b>${fighterCnt}</b>人 出动<b>${carCnt}</b>车 剩余<b>${remainCarCnt}</b>车`;
         }
 
@@ -1297,6 +1276,8 @@
                 listData.fighterGroup = groups;
             } else if(editType === "vehicle") {
                 listData.vehicleList = arr;
+                // 清理已被删除车辆的出动状态
+                dispatchCars = dispatchCars.filter(v => arr.includes(v));
             }
 
             saveData("fire_list_data_v8", listData);
@@ -1316,12 +1297,18 @@
             };
 
             const leaderSel = document.getElementById("leaderSelect");
+            const savedLeader = leaderSel.value;
             leaderSel.innerHTML = "";
             listData.leaderList.forEach(item => {
                 const opt = document.createElement("option");
                 opt.value = item; opt.innerText = item;
                 leaderSel.appendChild(opt);
             })
+            leaderSel.value = savedLeader;
+            if(!leaderSel.value) {
+                const first = [...leaderSel.options].find(o => !o.disabled);
+                if(first) leaderSel.value = first.value;
+            }
 
             const waterSel = document.getElementById("waterOfficerSelect");
             const savedWater = waterSel.value;
@@ -1333,6 +1320,10 @@
                 waterSel.appendChild(opt);
             })
             waterSel.value = savedWater;
+            if(!waterSel.value) {
+                const first = [...waterSel.options].find(o => !o.disabled);
+                if(first) waterSel.value = first.value;
+            }
 
             const liaisonSel = document.getElementById("liaisonSelect");
             const savedLiaison = liaisonSel.value;
@@ -1344,6 +1335,10 @@
                 liaisonSel.appendChild(opt);
             })
             liaisonSel.value = savedLiaison;
+            if(!liaisonSel.value) {
+                const first = [...liaisonSel.options].find(o => !o.disabled);
+                if(first) liaisonSel.value = first.value;
+            }
         }
 
         // 生成报文
@@ -1355,8 +1350,8 @@
 
             let commSel = document.querySelectorAll("#commList .checkbox-item.checked");
             let fighterSel = document.querySelectorAll("#fighterWrap .checkbox-item.checked");
-            let dispatchSel = document.querySelectorAll("#dispatchList .checkbox-item.checked");
-            let remainSel = document.querySelectorAll("#remainList .checkbox-item.checked");
+            let dispatchSel = document.querySelectorAll("#dispatchList .checkbox-item");
+            let remainSel = document.querySelectorAll("#remainList .checkbox-item");
             let carCnt = dispatchSel.length;
             let commCnt = commSel.length;
             let fighterCnt = fighterSel.length;
@@ -1371,7 +1366,7 @@
             const remainArr = [];
             remainSel.forEach(x => remainArr.push(x.dataset.vehicle));
 
-            // 计算剩余力量（不算休假的）
+            // 计算剩余力量：在册人数 - 已出动 - 已休假（休假人员不计入剩余）
             let totalFighter = 0;
             for(let g in listData.fighterGroup) {
                 totalFighter += listData.fighterGroup[g].length;
